@@ -1,4 +1,4 @@
-name: React-app-cicd
+name: React-app-ci
 
 on: 
   push:
