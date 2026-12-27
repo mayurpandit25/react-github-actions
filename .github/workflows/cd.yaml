@@ -6,40 +6,33 @@ on:
     types:
       - completed
 
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
   deploy-job:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
-
-    runs-on: ubuntu-latest
-
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: self-hosted
     steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+      - name: Pull Docker Image
+        run: |
+          docker pull ${{ vars.DOCKERHUB_USERNAME }}/react-app:v1
+          docker images
 
-      - name: Update ECS Task Definition
-        id: task-def
-        uses: aws-actions/amazon-ecs-render-task-definition@v1
-        with:
-          task-definition: .aws/task-definition.json
-          container-name: ${{ vars.CONTAINER_NAME }}
-          image: ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com/${{ vars.ECR_REPOSITORY }}:${{ github.event.workflow_run.head_sha }}
+      - name: Stop Old Container
+        run: docker rm -f react-container || true
 
-      - name: Deploy to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
-        with:
-          task-definition: ${{ steps.task-def.outputs.task-definition }}
-          service: ${{ vars.ECS_SERVICE }}
-          cluster: ${{ vars.ECS_CLUSTER }}
-          wait-for-service-stability: true
+      - name: Deploy React Application
+        run: |
+          docker run -d \
+            --name react-container \
+            --restart always \
+            -p 80:80 \
+            ${{ vars.DOCKERHUB_USERNAME }}/react-app:v1
+
+      - name: Verify Deployment
+        run: docker ps
+

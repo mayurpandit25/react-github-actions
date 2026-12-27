@@ -1,55 +1,45 @@
 name: React-app-ci
 
-on:
-  push:
-    branches:
-      - main
+on: 
+  workflow_dispatch 
 
-permissions:
-  id-token: write
-  contents: read
-
-jobs:
-  build-job:
+jobs: 
+  build-job: 
     runs-on: ubuntu-latest
-
-    steps:
-      - name: Code Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup NodeJS
+    steps: 
+      - name: code checkout 
+        uses: actions/checkout@v7 
+      
+      - name: setup nodejs
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: npm
-
+          cache: npm 
+        
       - name: Install Dependencies
-        run: npm ci
+        run: npm ci 
 
-      - name: Run ESLint
-        run: npm run lint
+      - name: Run ESLint in app
+        run: npm run lint 
 
-      - name: Run Test Cases
-        run: npm run test -- --run
+      - name: Run test cases 
+        run: npm run test 
 
-      - name: Make React Build
-        run: npm run build
+      - name: Make React Build 
+        run: npm run build 
 
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v6
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/react-app:v1 
 
-      - name: Build and Push Docker Image
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+      - name: Verify Docker Images 
+        run: docker images 
