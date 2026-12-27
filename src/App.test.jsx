@@ -14,7 +14,7 @@ test('renders DevOps Engineers heading', () => {
   expect(
     screen.getByRole('heading', {
       level: 1,
-      name: /hello cloud & devops engineers/i
+      name: /hello devops engineers/i
     })
   ).toBeInTheDocument()
 })
