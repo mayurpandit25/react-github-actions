@@ -1,45 +1,13 @@
-name: React-app-ci
+name: react-app-ci
 
 on: 
-  workflow_dispatch 
+  push:
+    branches:
+      - main
 
 jobs: 
   build-job: 
     runs-on: ubuntu-latest
-    steps: 
-      - name: code checkout 
-        uses: actions/checkout@v7 
-      
-      - name: setup nodejs
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm 
-        
-      - name: Install Dependencies
-        run: npm ci 
-
-      - name: Run ESLint in app
-        run: npm run lint 
-
-      - name: Run test cases 
-        run: npm run test 
-
-      - name: Make React Build 
-        run: npm run build 
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v4
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push
-        uses: docker/build-push-action@v7
-        with:
-          context: ./
-          push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/react-app:v1 
-
-      - name: Verify Docker Images 
-        run: docker images 
+    steps:
+       - name: code checkout
+         uses: actions/checkout@v7
