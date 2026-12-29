@@ -23,7 +23,7 @@ jobs:
           docker images 
 
       - name: Stop old container 
-        run: docker run -f react-container || true
+        run: docker rm -f react-container || true
 
       - name: Deploy react-app on container
         run: docker run -d -p 80:80 --name react-container ${{ vars.DOCKERHUB_USERNAME }}/react-app:latest
