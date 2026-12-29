@@ -1,4 +1,7 @@
 function App() {
+
+  console.log(message)
+
   return (
     <>
       <h1>Hello DevOps Engineers</h1>
