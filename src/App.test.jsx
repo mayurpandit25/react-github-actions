@@ -25,7 +25,7 @@ test('renders GitHub Actions heading', () => {
   expect(
     screen.getByRole('heading', {
       level: 2,
-      name: /welcome to github actions/i
+      name: /welcome to actions/i
     })
   ).toBeInTheDocument()
 })
