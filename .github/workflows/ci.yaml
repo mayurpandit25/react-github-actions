@@ -23,3 +23,6 @@ jobs:
 
       - name: Run ESLinter
         run: npm run lint
+
+      - name: run test cases
+        run: npm run test
