@@ -1,8 +1,4 @@
 function App() {
-  const name = "mayur"
-
-  console.log(message)
-
   return (
     <>
       <h1>Hello DevOps Engineers</h1>
