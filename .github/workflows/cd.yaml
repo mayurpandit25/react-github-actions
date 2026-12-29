@@ -3,7 +3,7 @@ name: react-app-cd
 on: 
   workflow_run:
     workflows: [react-app-ci]
-    type: 
+    type:
       - completed
 
 jobs: 
